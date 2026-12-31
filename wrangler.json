@@ -1,0 +1,8 @@
+{
+ "name":"talino-referrals",
+ "main":"worker.mjs",
+ "compatibility_date":"2026-11-01",
+ "assets":{"directory":"./out","binding":"ASSETS","run_worker_first":["/api/*"]},
+ "d1_databases":[{"binding":"DB","database_name":"talino-applicants","database_id":"e7b63c02-3eb9-475a-84d4-35aa688c81f8"}],
+ "ratelimits":[{"name":"LIMIT","namespace_id":"73091","simple":{"limit":8,"period":60}}]
+}

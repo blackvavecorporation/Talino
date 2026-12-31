@@ -1,0 +1,14 @@
+data/
+.env
+node_modules/
+.next/
+.vercel/
+.preview/
+.env.*
+.vercel
+.env*
+
+.wrangler/
+.dev.vars*
+out/
+.cfbuild/

@@ -1,0 +1,13 @@
+data
+*.sqlite*
+.env*
+.next
+.preview
+node_modules
+test.mjs
+responsive-check.mjs
+
+.wrangler
+.dev.vars*
+out
+.cfbuild

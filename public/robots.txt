@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /api/
+Sitemap: https://talino-referrals.blackvavecorporation.workers.dev/sitemap.xml
