@@ -127,16 +127,16 @@ export default function Site({slug='home'}){
 <nav id="navigation" className={menu?'expanded':''} onClick={()=>setMenu(false)}>
 {['Home','About','Services','Contact','Careers'].map(item=><a key={item} aria-current={item.toLowerCase()===slug?'page':undefined} href={item==='Home'?'/':'/'+item.toLowerCase()}>{item}</a>)}
 <a className="loginLink" href="/dashboard">My dashboard</a></nav>
-<a className="cta" href="/get-referral">Get Referral <ArrowUpRight/></a>
+<a className="cta" href="/get-referral">Get a Referral <ArrowUpRight/></a>
 <button className="toggle plain" aria-label="Toggle navigation" aria-expanded={menu} aria-controls="navigation" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
 </header>
 <main id="main" onClick={()=>setMenu(false)}>
-{['home','services'].includes(slug)&&<a className="rewardStrip" href="/dashboard"><Gift aria-hidden="true"/><span><strong>Refer & earn ₹100</strong> <span>Annual members earn for each friend’s first verified ₹999 plan.</span></span><ArrowRight aria-hidden="true"/></a>}
+{['home','services'].includes(slug)&&<a className="rewardStrip" href="/dashboard"><Gift aria-hidden="true"/><span><strong>Invite friends. Earn ₹100.</strong> <span>Annual members earn ₹100 per friend’s first verified ₹999 payment.</span></span><span className="referLink">Start referring</span><ArrowRight aria-hidden="true"/></a>}
  {slug==='home'?<><section className="hero">
 <div className="intro">
 <h1>Your job search,<br/><em>with support.</em></h1>
 <p>Get matching roles for free or work with a personal job search team for less than ₹3 a day.</p>
-<div className="actions"><a className="cta" href="/get-referral">Get Referral <ArrowRight/></a><a href="/how-it-works">How it works</a></div>
+<div className="actions"><a className="cta" href="/get-referral">Get a Referral <ArrowRight/></a><a href="/how-it-works">How it works</a></div>
 <aside>Free to apply <span>·</span> No account needed <span>·</span> Résumé optional</aside></div>
 <Mailbox/>
 </section>
@@ -149,9 +149,9 @@ export default function Site({slug='home'}){
 <details><summary>Will anyone ask me to pay?</summary>Matching is free. The optional ₹999 annual plan pays for personal job search support. Never pay for a referral, interview or offer.</details></div>
 </section></>:<section className={panel==='inbox'?'workspace':initial?'inner split':'inner'}>
 <div hidden={panel==='inbox'}><small><a href="/">Home</a> / {label}</small><h1>{title}</h1><p>{summary}</p>
-{initial&&<a className="more" href={slug==='login'?'/get-referral':'/privacy'}>{slug==='login'?'Get Referral':'Privacy Policy'} <ArrowUpRight/></a>}</div>
+{initial&&<a className="more" href={slug==='login'?'/get-referral':'/privacy'}>{slug==='login'?'Get a Referral':'Privacy Policy'} <ArrowUpRight/></a>}</div>
 {slug==="dashboard"?<Dashboard/>:slug==="services"?<Plans/>:sections?<div className="reading">{sections.map(([heading,text])=><article id={heading==="Name & trademark concerns"?"name-concerns":undefined} key={heading}><h2>{heading}</h2><p>{text}</p></article>)}
-<a className="cta" href={['about','services','careers'].includes(slug)?'/get-referral':'/contact'}>{['about','services','careers'].includes(slug)?'Get Referral':'Contact us'} <ArrowRight/></a></div>:
+<a className="cta" href={['about','services','careers'].includes(slug)?'/get-referral':'/contact'}>{['about','services','careers'].includes(slug)?'Get a Referral':'Contact us'} <ArrowRight/></a></div>:
 <div className="formCard">
 {panel==='done'&&<div className="receipt" tabIndex={-1} ref={receipt}><img src="/mark.svg" alt="" width="48" height="48"/><h2>{initial==='apply'?'Profile received':'Message sent'}</h2>{access&&<><p>Save your private sign-in key now. It is shown only once. Keep it secret.</p><code>{access}</code><a href={'/dashboard'+invite}>Open dashboard →</a></>}</div>}
 {preview&&<p role="status">Preview only. Submissions and team login are disabled. Please don’t enter personal information.</p>}
@@ -180,7 +180,7 @@ export default function Site({slug='home'}){
 <footer><div className="footgrid">
 <div><a className="brand" href="/"><img alt="" width="35" height="35" src="/mark.svg"/>TalinoRef<span>.</span></a><p>Job referrals for your next career move.</p></div>
 <div><b>Explore</b><a href="/dashboard">My dashboard</a><a href="/about">About</a><a href="/how-it-works">How it works</a><a href="/services">Services</a><a href="/careers">Careers</a></div>
-<div><b>Support</b><a href="/contact">Contact</a><a href="/get-referral">Get Referral</a><a href="/login">Team login</a></div>
+<div><b>Support</b><a href="/contact">Contact</a><a href="/get-referral">Get a Referral</a><a href="/login">Team login</a></div>
 <div><b>Policies</b><a href="/terms">Terms &amp; Conditions</a><a href="/privacy">Privacy Policy</a><a href="/refund">Refund Policy</a><a href="/terms#name-concerns">Name &amp; trademark concerns</a></div>
 </div><div className="copyright">© {new Date().getFullYear()} TalinoRef. All rights reserved.</div></footer></div>
 }
@@ -202,7 +202,7 @@ export const pages={
  dashboard:['My dashboard','My job search','Use your profile email and the private key issued by TalinoRef.'],
  contact:['Contact','Talk to our team','Ask a question or request a profile update or deletion. For profile requests, use the email you applied with.'],
  login:['Team access','Team login','Only TalinoRef reviewers need to sign in. Job seekers can request a referral without an account.'],
- 'get-referral':['Get Referral','Request a referral','One profile per email and mobile number. We’ll email you if a role matches your experience.'],
+ 'get-referral':['Get a Referral','Request a referral','One profile per email and mobile number. We’ll email you if a role matches your experience.'],
  terms:['Terms & Conditions','Terms & Conditions','These terms describe how to use the TalinoRef referral service.',[
  ['Name & trademark concerns',<>We use TalinoRef as the name of this service. We do not claim a trademark registration or a licence from another brand. If you believe the name conflicts with your rights, <a href="/contact?topic=name">report a name concern</a>. Please identify the name or mark, explain your connection to it and include any relevant public records. We’ll review your concern and, if a change is legally required, rename the service in accordance with applicable law.</>],
  ['Using TalinoRef','Submit accurate information about yourself. Do not impersonate others, send spam or submit someone else’s personal information.'],

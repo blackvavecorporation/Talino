@@ -26,9 +26,15 @@ try{
   assert(routes.every(route=>links.includes(route)))
   for(const width of [320,375,430,740,768,820,941,1024,1440,1920]){
    await page.setViewportSize({width,height:width===740?360:800})
+   if(path==='/'||path==='/services')assert(await page.evaluate(()=>document.querySelector('.rewardStrip').offsetWidth===document.documentElement.clientWidth))
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path+' overflow '+width)
   }
-  if(path==='/'){await page.setViewportSize({width:1080,height:770});await page.screenshot({path:'node_modules/preview.png'})}
+  if(path==='/'){
+   for(const [width,height] of [[1280,586],[1366,768],[1920,880]]){
+    await page.setViewportSize({width,height})
+    assert(await page.evaluate(()=>document.querySelector('.hero').getBoundingClientRect().bottom<=innerHeight),'hero clipped '+width)
+   }
+   await page.setViewportSize({width:1080,height:770});await page.screenshot({path:'node_modules/preview.png'})}
   console.log(path,'passed')
  }
  await page.goto(base+'/')
