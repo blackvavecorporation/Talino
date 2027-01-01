@@ -42,15 +42,26 @@ function Review(){
 export default function Dashboard(){
  const {call,submit,data,busy,notice}=usePortal()
  const [advice,display]=useState('')
- useEffect(()=>{call('load')},[])
- if(!data)return <form className="portal tile" onSubmit={submit('signin')}>
+ const [invite,setInvite]=useState('')
+ useEffect(()=>{
+  if(/^#invite=[a-f0-9-]{36}$/.test(location.hash))setInvite(location.hash.slice(8))
+  call('load')
+ },[])
+ if(!data)return <><div className="inviteNote"><b>Refer & earn ₹100</b><p>Annual members can sign in to share their invite link. A friend must apply the code before their first verified ₹999 payment.</p></div><form className="portal tile" onSubmit={submit('signin')}>
  <label>Email<input name="email" type="email" autoComplete="username" required/></label>
  <label>Private key<input name="key" type="password" autoComplete="current-password" required/></label>
  <button disabled={busy}>Sign in</button>{notice}
- <a href="/get-referral">Create a free profile →</a><a href="/contact">Need a key? Ask us to verify your profile.</a></form>
+ <a href="/get-referral">Create a free profile →</a><a href="/contact">Need a key? Ask us to verify your profile.</a></form></>
  const {person:p,until,matches,tickets,checkout}=data
  const paid=until>Date.now()
  return <div className="portal">{notice}
+ <div className="tile wide rewardBox">
+ <h2>Refer a friend & earn ₹100</h2>
+ <p>Annual members earn ₹100 for each friend who applies their code before buying their first ₹999 plan. Talino verifies the payment and pays rewards manually.</p>
+ {paid?<Share code={data.code}/>:<a href="/services">Explore annual support →</a>}
+  {data.invited?<p>Invitation recorded.</p>:!until&&<form onSubmit={submit('invite')}><label>Have an invite code?<input name="code" defaultValue={invite} required/></label><button disabled={busy}>Apply code</button></form>}
+ <p>Pending ₹{100*data.rewards.filter(r=>!r.settled).length} · Paid ₹{100*data.rewards.filter(r=>r.settled).length}</p>
+ <a href="/terms">Reward terms →</a></div>
  <div className="tile"><div className="bar"><h2>{p.name}</h2><button onClick={()=>call('exit')}>Sign out</button></div>
  <p>{p.role} · {p.city} · {p.experience}</p><p>{p.skills}</p>
  <b>Referral · {p.stage}</b><p>{p.pdf?'Profile 100% complete':'Profile 90% complete · Optional résumé missing'}</p>
@@ -75,10 +86,7 @@ export default function Dashboard(){
  {paid&&data.coach&&<details><summary>AI career coach</summary><form onSubmit={async e=>{e.preventDefault();display((await call('coach',{text:e.target.elements.prompt.value}))?.advice||'')}}>
  <label>Résumé excerpt, target role or interview answer<textarea name="prompt" required maxLength={4000}/></label>
  <label><input type="checkbox" required/> I agree to send this text to the AI provider. I removed personal information.</label><button disabled={busy}>Get suggestions</button></form><p style={{whiteSpace:'pre-wrap'}}>{advice}</p></details>}
- <details><summary>Refer & earn</summary>
- {paid?<><p>Share your invite code. Earn ₹100 after a new member enters it before their first payment and we verify the purchase. No self-referrals. The team reviews and pays rewards manually.</p><code>{data.code}</code></>:<p>Annual members can earn ₹100 per verified new paid member.</p>}
- {data.invited?<p>Invitation recorded.</p>:!until&&<form onSubmit={submit('invite')}><label>Have an invite code?<input name="code" required/></label><button disabled={busy}>Apply code</button></form>}
- <p>Pending ₹{100*data.rewards.filter(r=>!r.settled).length} · Paid ₹{100*data.rewards.filter(r=>r.settled).length}</p></details></div></div>
+</div></div>
 }
 export function Operations({people}){
  const {data,call,submit,busy,notice}=usePortal(true)
@@ -112,4 +120,19 @@ function Draft({job,people}){
  return <details><summary>{matches.length} profiles with overlapping skills</summary>
  {matches.map(p=><p key={p.id}>{p.email} · {p.city} · {compare(p.skills,job.skills).score}%</p>)}
  {!!matches.length&&<a href={'mailto:?bcc='+matches.slice(0,25).map(p=>encodeURIComponent(p.email)).join(',')+'&subject=Talino%20opening&body='+body}>Review email draft (up to 25)</a>}</details>
+}
+
+function Share({code}){
+ const [status,set]=useState('')
+ const link=location.origin+'/get-referral#invite='+code
+ const text='Join Talino for free job matching. If you choose annual support, open your dashboard after signup and apply my code before paying ₹999. I earn ₹100 after your first verified payment. '+link
+ async function copy(){
+  try{await navigator.clipboard.writeText(link);set('Invite link copied.')}
+  catch{set('Select and copy the link below.')}
+ }
+ return <><div className="shareActions"><button type="button" onClick={copy}>Copy invite link</button>
+ <a className="cta" href={'https://wa.me/?text='+encodeURIComponent(text)} target="_blank" rel="noreferrer">Share on WhatsApp ↗</a></div>
+ <span role="status">{status}</span>
+ <label>Invite link<input readOnly onFocus={e=>e.target.select()} value={link}/></label>
+ <span>Invite code</span><code>{code}</code></>
 }

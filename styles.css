@@ -202,3 +202,12 @@ form.portal{max-width:490px}
 .portalOps{margin:18px 0}
 .receipt code,.portal code{display:block;overflow-wrap:anywhere;background:#eaf2e4;padding:12px;user-select:all}
 @media(max-width:760px){.portal{grid-template-columns:100%}}
+.rewardStrip{background:#123e34;color:#fffdf5;justify-content:center;padding:12px var(--pad);font-size:14px;line-height:1.45;gap:14px}
+.rewardStrip strong{color:#f9dc89;font-size:17px;margin-right:12px}
+.rewardStrip svg{flex:none;width:21px}
+.rewardStrip:hover{background:#205445;color:white}
+.inviteNote,.portal .tile.rewardBox{background:#fff1c9;border:1px solid #ddc27b;border-radius:14px;padding:22px;margin-top:14px}
+.inviteNote b{font-size:21px}
+.shareActions{display:flex;flex-wrap:wrap;gap:10px}
+.rewardBox code{background:#fffaf0}
+@media(max-width:760px){.rewardStrip strong{display:block}.rewardStrip{font-size:13px;gap:10px}.rewardStrip strong{font-size:16px}}

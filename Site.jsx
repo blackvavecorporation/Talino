@@ -2,7 +2,7 @@ import Dashboard from './Dashboard'
 import Inbox from './Inbox'
 import {normalizeMobile} from './profile.mjs'
 import Mailbox from './Mailbox'
-import {Menu,X,ArrowUpRight,ArrowRight} from 'lucide-react'
+import {Gift,Menu,X,ArrowUpRight,ArrowRight} from 'lucide-react'
 import Head from 'next/head'
 import {useState,useEffect,useRef} from 'react'
 async function api(route,data){
@@ -19,6 +19,10 @@ export default function Site({slug='home'}){
    const box=document.getElementById('supportMessage')
    if(box&&!box.value)box.value='I’m interested in the ₹999 annual support plan. Please send the scope, charges and enrolment details.'
   }
+ },[slug])
+ const [invite,setInvite]=useState('')
+ useEffect(()=>{
+  if(slug==='get-referral'&&/^#invite=[a-f0-9-]{36}$/.test(location.hash))setInvite(location.hash)
  },[slug])
  const [access,setAccess]=useState('')
  const preview=process.env.NEXT_PUBLIC_VIEW_ONLY==='yes'
@@ -123,6 +127,7 @@ export default function Site({slug='home'}){
 <button className="toggle plain" aria-label="Toggle navigation" aria-expanded={menu} aria-controls="navigation" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
 </header>
 <main id="main" onClick={()=>setMenu(false)}>
+{['home','services'].includes(slug)&&<a className="rewardStrip" href="/dashboard"><Gift aria-hidden="true"/><span><strong>Refer & earn ₹100</strong> <span>Annual members earn for each friend’s first verified ₹999 plan.</span></span><ArrowRight aria-hidden="true"/></a>}
  {slug==='home'?<><section className="hero">
 <div className="intro">
 <h1>Your job search,<br/><em>with support.</em></h1>
@@ -144,10 +149,10 @@ export default function Site({slug='home'}){
 {slug==="dashboard"?<Dashboard/>:slug==="services"?<Plans/>:sections?<div className="reading">{sections.map(([heading,text])=><article key={heading}><h2>{heading}</h2><p>{text}</p></article>)}
 <a className="cta" href={['about','services','careers'].includes(slug)?'/get-referral':'/contact'}>{['about','services','careers'].includes(slug)?'Get Referral':'Contact us'} <ArrowRight/></a></div>:
 <div className="formCard">
-{panel==='done'&&<div className="receipt" tabIndex={-1} ref={receipt}><img src="/mark.svg" alt="" width="48" height="48"/><h2>{initial==='apply'?'Profile received':'Message sent'}</h2>{access&&<><p>Save your private sign-in key now. It is shown only once. Keep it secret.</p><code>{access}</code><a href='/dashboard'>Open dashboard →</a></>}</div>}
+{panel==='done'&&<div className="receipt" tabIndex={-1} ref={receipt}><img src="/mark.svg" alt="" width="48" height="48"/><h2>{initial==='apply'?'Profile received':'Message sent'}</h2>{access&&<><p>Save your private sign-in key now. It is shown only once. Keep it secret.</p><code>{access}</code><a href={'/dashboard'+invite}>Open dashboard →</a></>}</div>}
 {preview&&<p role="status">Preview only. Submissions and team login are disabled. Please don’t enter personal information.</p>}
 <fieldset disabled={preview} className="min-w-0">
-<form id="apply" hidden={panel!=='apply'} onSubmit={submit}><div className="part">01 <h2>Contact details</h2></div>
+{invite&&panel==="apply"&&<p className="inviteNote">You’ve been invited! Save your private key after signup, then open your dashboard to apply the invite before paying.</p>}<form id="apply" hidden={panel!=='apply'} onSubmit={submit}><div className="part">01 <h2>Contact details</h2></div>
 <label>Full name<input name="name" maxLength="80" autoComplete="name" required/></label>
 <label>Email<input type="email" name="email" autoComplete="email" maxLength="254" required/></label>
 <label>Mobile number<input name="mobile" onInput={e=>e.target.setCustomValidity("")} type="tel" autoComplete="tel" maxLength="25" placeholder="+91 98765 43210" required/></label>
