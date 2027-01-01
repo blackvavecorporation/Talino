@@ -1,3 +1,4 @@
+import Checker from './Checker'
 import Dashboard from './Dashboard'
 import Inbox from './Inbox'
 import {normalizeMobile} from './profile.mjs'
@@ -13,7 +14,7 @@ async function api(route,data){
 }
 
 export default function Site({slug='home'}){
- const [label,title,summary,sections]=pages[slug]||['Home','TalinoRef | Get a job referral for roles that fit your skills','Share your experience and preferred role with TalinoRef. Our team reviews your profile for matching job referrals.']
+ const [label,title,summary,sections]=pages[slug]||['Home','TalinoRef | Personal job search support for ₹999 a year','Get 365 days of résumé help, job matching and interview practice for ₹999. Try free matching or check your résumé without signing in.']
  useEffect(()=>{
   if(slug==='contact'&&new URLSearchParams(location.search).get('topic')==='name'){
    const box=document.getElementById('supportMessage')
@@ -30,7 +31,7 @@ export default function Site({slug='home'}){
  },[slug])
  const [access,setAccess]=useState('')
  const preview=process.env.NEXT_PUBLIC_VIEW_ONLY==='yes'
- const initial={login:'login',contact:'contactForm','get-referral':'apply'}[slug]
+ const initial={premium:'contactForm',login:'login',contact:'contactForm','get-referral':'apply'}[slug]
 
  const canonical='https://talino-referrals.blackvavecorporation.workers.dev'+(slug==='home'?'/':'/'+slug)
  const [fileName,setFileName]=useState('')
@@ -90,6 +91,7 @@ export default function Site({slug='home'}){
  try{
  setMessage('')
  const fields=new FormData(form)
+ if(slug==='premium')fields.set('message','Premium ₹999 · 365 days | '+fields.get('message').trim())
  if(form.id==='apply'&&!normalizeMobile(fields.get('mobile'))){
   form.elements.mobile.setCustomValidity('Use 10 digits for India or include the country code starting with +.')
   form.elements.mobile.reportValidity()
@@ -100,7 +102,7 @@ export default function Site({slug='home'}){
  if(form.id==='apply')setAccess(response.key)
  form.reset()
  if(form.id==='login'){setData(await api('requests'));open('inbox')}
- else {setPanel('done');setMessage(form.id==='apply'?'Thank you. We received your profile and will contact you if a role matches.':'Message received. Thank you.')}
+ else {setPanel('done');setMessage(form.id==='apply'?'Thank you. We received your profile and will contact you if a role matches.':slug==='premium'?'Premium request received. Watch your inbox for the proposed scope and payment instructions.':'Message received. Thank you.')}
  }catch(error){setMessage(error.message)}finally{setBusy(false)}
  }
  async function manage(table,id){
@@ -127,20 +129,21 @@ export default function Site({slug='home'}){
 <nav id="navigation" className={menu?'expanded':''} onClick={()=>setMenu(false)}>
 {['Home','About','Services','Contact','Careers'].map(item=><a key={item} aria-current={item.toLowerCase()===slug?'page':undefined} href={item==='Home'?'/':'/'+item.toLowerCase()}>{item}</a>)}
 <a className="loginLink" href="/dashboard">My dashboard</a></nav>
-<a className="cta" href="/get-referral">Get a Referral <ArrowUpRight/></a>
+<a className="cta" href="/premium">Go Premium <ArrowUpRight/></a>
 <button className="toggle plain" aria-label="Toggle navigation" aria-expanded={menu} aria-controls="navigation" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
 </header>
 <main id="main" onClick={()=>setMenu(false)}>
 {['home','services'].includes(slug)&&<a className="rewardStrip" href="/dashboard"><Gift aria-hidden="true"/><span><strong>Invite friends. Earn ₹100.</strong> <span>Annual members earn ₹100 per friend’s first verified ₹999 payment.</span></span><span className="referLink">Start referring</span><ArrowRight aria-hidden="true"/></a>}
  {slug==='home'?<><section className="hero">
 <div className="intro">
-<h1>Your job search,<br/><em>with support.</em></h1>
-<p>Get matching roles for free or work with a personal job search team for less than ₹3 a day.</p>
-<div className="actions"><a className="cta" href="/get-referral">Get a Referral <ArrowRight/></a><a href="/how-it-works">How it works</a></div>
-<aside>Free to apply <span>·</span> No account needed <span>·</span> Résumé optional</aside></div>
+<h1>Your personal<br/><em>job search team</em></h1>
+<p>Get help building your résumé, finding relevant roles and practising interviews for 365 days.</p>
+<div className="annual"><strong>₹999 / year</strong> About ₹2.74 a day</div>
+<div className="actions"><a className="cta" href="/premium">Get Premium <ArrowRight/></a><a href="/get-referral">Start free</a></div>
+<div className="heroLinks"><a href="/free-resume-checker">Check my résumé free</a><a href="/how-it-works">How it works</a></div></div>
 <Mailbox/>
 </section>
-<section className="offer"><h2>How much help would you like?</h2><Plans/></section>
+<section className="offer"><h2>Choose your level of support</h2><Plans/></section>
 <section className="editorial questions">
 <div><h2>Before you apply</h2><a className="more" href="/contact">Ask us a question <ArrowUpRight/></a></div>
 <div><details><summary>Can I apply for my first job?</summary>Yes. Choose Fresher under Experience. Include skills you’ve used in projects, coursework or internships.</details>
@@ -149,11 +152,15 @@ export default function Site({slug='home'}){
 <details><summary>Will anyone ask me to pay?</summary>Matching is free. The optional ₹999 annual plan pays for personal job search support. Never pay for a referral, interview or offer.</details></div>
 </section></>:<section className={panel==='inbox'?'workspace':initial?'inner split':'inner'}>
 <div hidden={panel==='inbox'}><small><a href="/">Home</a> / {label}</small><h1>{title}</h1><p>{summary}</p>
+{slug==='premium'&&<div className="scope"><h2>What we work on together</h2>
+<ul><li>A job search plan based on your target role</li><li>Résumé edits and a LinkedIn profile review</li><li>Application feedback and mock interviews</li></ul>
+<p>We agree on the number of reviews, interview sessions and response times in writing before payment. Hiring decisions stay with employers.</p>
+<a href="/terms">Terms & conditions →</a><a href="/refund">Refund policy →</a><a href="/get-referral">Choose free matching instead →</a></div>}
 {initial&&<a className="more" href={slug==='login'?'/get-referral':'/privacy'}>{slug==='login'?'Get a Referral':'Privacy Policy'} <ArrowUpRight/></a>}</div>
-{slug==="dashboard"?<Dashboard/>:slug==="services"?<Plans/>:sections?<div className="reading">{sections.map(([heading,text])=><article id={heading==="Name & trademark concerns"?"name-concerns":undefined} key={heading}><h2>{heading}</h2><p>{text}</p></article>)}
+{slug==="free-resume-checker"?<Checker/>:slug==="dashboard"?<Dashboard/>:slug==="services"?<Plans/>:sections?<div className="reading">{sections.map(([heading,text])=><article id={heading==="Name & trademark concerns"?"name-concerns":undefined} key={heading}><h2>{heading}</h2><p>{text}</p></article>)}
 <a className="cta" href={['about','services','careers'].includes(slug)?'/get-referral':'/contact'}>{['about','services','careers'].includes(slug)?'Get a Referral':'Contact us'} <ArrowRight/></a></div>:
 <div className="formCard">
-{panel==='done'&&<div className="receipt" tabIndex={-1} ref={receipt}><img src="/mark.svg" alt="" width="48" height="48"/><h2>{initial==='apply'?'Profile received':'Message sent'}</h2>{access&&<><p>Save your private sign-in key now. It is shown only once. Keep it secret.</p><code>{access}</code><a href={'/dashboard'+invite}>Open dashboard →</a></>}</div>}
+{panel==='done'&&<div className="receipt" tabIndex={-1} ref={receipt}><img src="/mark.svg" alt="" width="48" height="48"/><h2>{initial==='apply'?'Profile received':'Message sent'}</h2>{slug==='premium'&&<><p>New here? Create a free profile using the same email so we can activate support after verification.</p><a href="/get-referral">Create my profile →</a><a href="/dashboard">Sign in to my dashboard →</a></>}{access&&<><p>Save your private sign-in key now. It is shown only once. Keep it secret.</p><code>{access}</code><a href={'/dashboard'+invite}>Open dashboard →</a></>}</div>}
 {preview&&<p role="status">Preview only. Submissions and team login are disabled. Please don’t enter personal information.</p>}
 <fieldset disabled={preview} className="min-w-0">
 {invite&&panel==="apply"&&<p className="inviteNote">You’ve been invited! Save your private key after signup, then open your dashboard to apply the invite before paying.</p>}<form id="apply" hidden={panel!=='apply'} onSubmit={submit}><div className="part">01 <h2>Contact details</h2></div>
@@ -170,7 +177,8 @@ export default function Site({slug='home'}){
 {fileName&&<button className="clearFile" type="button" onClick={e=>{e.currentTarget.form.elements.resume.value='';setFileName('')}}>Remove file</button>}
 <div className="notice">A referral, interview or job isn’t guaranteed. We ask before sharing your profile.</div>
 <label><input type="checkbox" name="consent" required/> I agree that TalinoRef can store my details, review them for referrals and email me. I can request deletion through Contact.</label><button disabled={busy}>{busy?'Submitting…':'Submit profile'}</button></form>
-<form id="contactForm" hidden={panel!=='contactForm'} onSubmit={submit}><h2>Contact us</h2><label>Email<input type="email" name="email" autoComplete="email" maxLength="254" required/></label><label>Message<textarea id="supportMessage" name="message" maxLength="800" required></textarea></label><label><input type="checkbox" name="consent" required/> I agree to storage of my message and email for a response.</label><button disabled={busy}>Send message</button></form>
+<form id="contactForm" hidden={panel!=='contactForm'} onSubmit={submit}><h2>{slug==='premium'?'Request Premium':'Contact us'}</h2>
+{slug==='premium'&&<><p>Already registered? Use your profile email. We’ll email your support plan and payment instructions. This request is free.</p><a href="/dashboard">Open my dashboard →</a></>}<label>Email<input type="email" name="email" autoComplete="email" maxLength="254" required/></label><label>{slug==='premium'?'What role are you targeting and where do you need help?':'Message'}<textarea id="supportMessage" name="message" maxLength={slug==="premium"?740:800} required></textarea></label><label><input type="checkbox" name="consent" required/> I agree to storage of my message and email for a response.</label><button disabled={busy}>{slug==='premium'?'Request my plan':'Send message'}</button></form>
 {panel==='login'&&auth!=='key'&&<div><h2>Admin access</h2>{auth==='loading'&&<p>Loading sign-in…</p>}<div ref={signIn}/></div>}
 {auth==='key'&&<form id="login" hidden={panel!=='login'} onSubmit={submit}><h2>Reviewer access</h2><label>Team access key<input type="password" name="key" autoComplete="current-password" required/></label><button disabled={busy}>Login</button></form>}
 
@@ -179,7 +187,7 @@ export default function Site({slug='home'}){
 {panel==='done'&&<a className="more" href="/">Back to home <ArrowRight/></a>}</div>}</section>}</main>
 <footer><div className="footgrid">
 <div><a className="brand" href="/"><img alt="" width="35" height="35" src="/mark.svg"/>TalinoRef<span>.</span></a><p>Job referrals for your next career move.</p></div>
-<div><b>Explore</b><a href="/dashboard">My dashboard</a><a href="/about">About</a><a href="/how-it-works">How it works</a><a href="/services">Services</a><a href="/careers">Careers</a></div>
+<div><b>Explore</b><a href="/premium">Premium</a><a href="/free-resume-checker">Free résumé checker</a><a href="/dashboard">My dashboard</a><a href="/about">About</a><a href="/how-it-works">How it works</a><a href="/services">Services</a><a href="/careers">Careers</a></div>
 <div><b>Support</b><a href="/contact">Contact</a><a href="/get-referral">Get a Referral</a><a href="/login">Team login</a></div>
 <div><b>Policies</b><a href="/terms">Terms &amp; Conditions</a><a href="/privacy">Privacy Policy</a><a href="/refund">Refund Policy</a><a href="/terms#name-concerns">Name &amp; trademark concerns</a></div>
 </div><div className="copyright">© {new Date().getFullYear()} TalinoRef. All rights reserved.</div></footer></div>
@@ -196,6 +204,8 @@ export const pages={
  ['03 · Review openings','We compare your profile with openings in our network. When one fits, we email the role details. With paid support we also help tailor your application to the requirements.'],
  ['04 · Decide whether to proceed','Reply to approve an introduction or decline it. The employer decides whom to interview. Keep applying directly while you wait.'],
  ['05 · Prepare for the next conversation','Annual members can send interview invitations or feedback through Contact for practice questions, follow-up drafts and help adjusting their search throughout the year.']]],
+ premium:['Premium','Personal support for ₹999 a year','One payment covers 365 days from activation, about ₹2.74 a day. After payment verification, sign in to your dashboard to send your first request.'],
+ 'free-resume-checker':['Free résumé checker','Check your résumé','Find missing sections and compare your skills with a job description. No sign-in needed.'],
  services:['Services','Job search support','Get matching job profiles by email for free. For help writing your résumé, applying and preparing for interviews, choose annual support.',[]],
  careers:['Careers','Work at TalinoRef','This page lists roles on the TalinoRef team. For opportunities at other companies, request a referral.',[
  ['No open positions','We have no internal roles listed right now. Check this page again for future openings.']]],
@@ -224,13 +234,13 @@ export const pages={
 
 function Plans(){
  return <div className="plans">
+ <article><h3>Premium support</h3><strong>₹999 / year</strong>
+ <b>About ₹2.74 a day · ₹999 ÷ 365</b>
+ <ul><li>Everything in Free, plus a personal job search plan</li><li>Résumé building, edits and LinkedIn review</li><li>Help tailoring applications and follow-up messages</li><li>Mock interviews and feedback for 365 days</li></ul>
+ <a className="cta" href="/premium">Get Premium · ₹999 <ArrowRight/></a></article>
  <article><h3>Free matching</h3><strong>₹0</strong><p>For people who manage their own applications.</p>
  <ul><li>Matching job profiles by email when available</li><li>Job tracker, skill comparison and résumé checklist</li><li>You handle your résumé, applications and interview preparation</li></ul>
  <a className="cta" href="/get-referral">Start free <ArrowRight/></a></article>
- <article><h3>Personal support</h3><strong>₹999 / year</strong>
- <b>About ₹2.74 a day · ₹999 ÷ 365</b>
- <ul><li>Everything in Free, plus a personal job search plan</li><li>Résumé building, edits and LinkedIn review</li><li>Help tailoring applications and follow-up messages</li><li>Mock interviews and feedback for 365 days</li></ul>
- <a className="cta" href="/contact?plan=annual">Request annual support <ArrowRight/></a></article>
  <p>One annual payment. We confirm the scope and charges before you pay. Neither plan guarantees a referral, interview or job. <a href="/terms">Terms</a> · <a href="/refund">Refund policy</a></p>
  </div>
 }

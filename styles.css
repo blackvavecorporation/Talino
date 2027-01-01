@@ -174,14 +174,14 @@ html{scroll-padding-top:96px}
 .inner:has(.plans)>div:first-child{max-width:680px;margin-bottom:30px}
 .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .plans article{display:flex;flex-direction:column;align-items:start;padding:clamp(20px,3vw,36px);border:1px solid var(--line);border-radius:16px;background:#fffef9}
-.plans article+article{background:#e6f1df;border-color:#aac6ad}
+.plans article:first-child{background:#e6f1df;border-color:#aac6ad}
 .plans h3{font:600 21px var(--serif)}
 .plans strong{font-size:32px;margin:8px 0}
 #main .plans p,.plans b{font-size:16px;margin:0;color:var(--muted)}
 .plans ul{list-style:disc;padding-left:20px;margin:20px 0 28px}
 .plans li{margin-bottom:8px}
 .plans article .cta{margin-top:auto;font-size:14px;padding:0 14px}
-.plans article:first-child .cta{background:transparent;color:var(--ink);border:1px solid}
+.plans article+article .cta{background:transparent;color:var(--ink);border:1px solid}
 #main .plans>p{grid-column:1/-1;font-size:14px}
 .plans p a,.reading p a{display:inline;text-decoration:underline}
 @media(max-width:740px){.plans{grid-template-columns:1fr}.hero h1{font-size:clamp(33px,9vw,44px)}}
@@ -231,3 +231,20 @@ header .brand{font-size:clamp(26px,3vw,34px);letter-spacing:-1.6px}
 @media(max-width:1050px){.rewardStrip .referLink{display:none}}
 @media(max-width:760px){.rewardStrip{padding-block:10px}.intro p{margin:16px 0 20px}}
 @media(max-width:390px){header .cta svg{display:none}.actions{gap:10px}.actions .cta{gap:6px;padding-inline:10px}}
+.annual,.heroLinks{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.annual{margin-bottom:18px;color:var(--muted);font-size:15px}
+.annual strong{color:var(--ink);font-size:24px}
+.heroLinks{margin-top:15px;font-size:14px}
+.heroLinks a,.scope a,.checker .plain{text-decoration:underline;text-underline-offset:4px}
+.scope h2,.checker h2{font-size:23px}
+.scope ul,.checker ul{list-style:disc;padding-left:20px;margin:14px 0}
+.scope a{margin:10px 0}
+.checker{min-width:0;overflow-wrap:anywhere}
+.checker label{display:block;margin:12px 0}
+.checker input[type=file]{font-size:14px}
+#main .checker p,#main .scope p{font-size:16px;margin:12px 0}
+.score{background:#e6f1df;border-radius:12px;padding:18px}
+.score .cta{white-space:normal;padding:10px 14px}
+.checker .plain{margin-top:10px}
+@media(max-height:660px) and (min-width:801px){.hero .intro p{margin:10px 0}.annual{margin-bottom:10px}.heroLinks{margin-top:10px}}
+@media(max-width:390px){.heroLinks{font-size:13px;gap:10px}.annual{gap:8px;font-size:14px}.annual strong{font-size:21px}}

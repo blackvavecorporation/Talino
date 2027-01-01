@@ -1,3 +1,4 @@
+import Checker from './Checker'
 import {useState,useEffect} from 'react'
 import {statuses,compare} from './matching.mjs'
 const date=n=>new Date(n).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})
@@ -25,19 +26,6 @@ function usePortal(team=false){
   if(await call(action,{...Object.fromEntries(new FormData(form)),...extra}))form.reset()
  }
  return {data,call,submit,busy,notice:<div role="status">{busy?'Updating…':error}</div>}
-}
-function Review(){
- const [text,write]=useState(''),[skills,change]=useState('')
- const checks=[['Contact email',/@/],['Experience or projects',/experience|projects/i],['Education',/education|degree/i],['Skills',/skills/i],['Measurable result',/\d+\s*(%|users|hours|clients|days)/i]]
- const missing=checks.filter(([,re])=>!re.test(text))
- const match=compare(text,skills)
- return <details><summary>Résumé check</summary>
- <p>Check structure and keywords locally. This checklist is not an employer’s ATS score.</p>
- <label>Paste résumé text<textarea value={text} onChange={e=>write(e.target.value)}/></label>
- <label>Required skills, comma separated<input value={skills} onChange={e=>change(e.target.value)}/></label>
- {text&&<><b>Checklist · {100-20*missing.length}/100</b><p>{missing.length?'Review: '+missing.map(x=>x[0]).join(', '):'All five checks passed.'}</p>
- {skills&&<p>Keyword coverage {match.score}% · {match.missing.join(', ')||'All listed skills found'}</p>}</>}
- </details>
 }
 export default function Dashboard(){
  const {call,submit,data,busy,notice}=usePortal()
@@ -67,12 +55,12 @@ export default function Dashboard(){
  <b>Referral · {p.stage}</b><p>{p.pdf?'Profile 100% complete':'Profile 90% complete · Optional résumé missing'}</p>
  <progress max="100" value={p.pdf?100:90}/>
  <a href="/contact">Request a profile update →</a></div>
- <div className="tile"><h2>{paid?'Personal support':'Free matching'}</h2>
+ <div className="tile"><h2>{paid?'Premium support':'Free matching'}</h2>
  {until&&<p>{paid?'Valid until ':'Expired '}{date(until)}</p>}
- {paid?<><form onSubmit={submit('support')}><label>Ask for résumé edits, LinkedIn advice, a job search plan or mock interview<textarea name="question" required maxLength={800}/></label><button disabled={busy}>Request help</button></form></>:<>
+ {paid?<>{!tickets.length&&<p>Welcome to Premium. Tell us your target role, your biggest challenge and one opening you like. We’ll use that to plan your first session.</p>}<form onSubmit={submit('support')}><label>Ask for résumé edits, LinkedIn advice, a job search plan or mock interview<textarea name="question" required maxLength={800}/></label><button disabled={busy}>Request help</button></form></>:<>
  <p>Get personal application help for ₹999 a year, about ₹2.74 a day.</p>
  <a href="/services">Review services and terms →</a>
- <a className="cta" href={checkout||'/contact?plan=annual'}>{checkout?'Pay ₹999 · Razorpay':'Request annual support'}</a>
+ <a className="cta" href={checkout||'/premium'}>{checkout?'Pay ₹999 · Razorpay':'Request annual support'}</a>
  {checkout&&<p>Use your profile email. Activation follows team verification.</p>}</>}
  {tickets.map(t=><article key={t.id}><b>{date(t.created)} · {t.question}</b><p>{t.answer||'Awaiting team reply'}</p></article>)}</div>
  <div className="tile wide"><h2>Jobs & applications</h2><p>Ranked by listed skills found in your profile. Check location and eligibility before applying. Tracking a role does not submit an application.</p>
@@ -81,7 +69,7 @@ export default function Dashboard(){
  <p>{j.company} · {j.city} · {j.skills}</p>
  {j.missing.length>0&&<p>Not listed on your profile: {j.missing.join(', ')}</p>}
  <label>My progress<select disabled={busy} value={j.status||''} onChange={e=>call('track',{id:j.id,status:e.target.value})}><option value="" disabled>Track this job</option>{statuses.map(x=><option key={x}>{x}</option>)}</select></label></article>)}</div>
- <div className="tile wide"><Review/>
+ <div className="tile wide"><details><summary>Résumé check</summary><Checker upgrade={!paid}/></details>
  {paid&&data.whatsapp&&<a href={'https://wa.me/'+data.whatsapp}>Open WhatsApp support ↗</a>}
  {paid&&data.coach&&<details><summary>AI career coach</summary><form onSubmit={async e=>{e.preventDefault();display((await call('coach',{text:e.target.elements.prompt.value}))?.advice||'')}}>
  <label>Résumé excerpt, target role or interview answer<textarea name="prompt" required maxLength={4000}/></label>

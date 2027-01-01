@@ -1,3 +1,5 @@
+import {copyFileSync} from 'node:fs'
+copyFileSync('node_modules/pdfjs-dist/build/pdf.worker.min.mjs','public/pdf.worker.min.mjs')
 export default {
  ...(process.env.CF_BUILD?{output:'export'}:{}),
  distDir:process.env.CF_BUILD?'out':process.env.CHECK_PREVIEW ? '.preview' : '.next',

@@ -12,3 +12,5 @@ node_modules/
 .dev.vars*
 out/
 .cfbuild/
+
+/public/pdf.worker.min.mjs

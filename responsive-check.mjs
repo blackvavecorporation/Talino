@@ -16,7 +16,7 @@ try{
  page.on('console',msg=>{if(msg.type()==='error')console.log(msg.text().slice(0,400))})
  page.on('pageerror',e=>errors.push(e.message))
  for(let i=0;i<40;i++){if(await fetch(base).catch(()=>false))break;await new Promise(r=>setTimeout(r,200))}
- const routes=['/','/dashboard','/about','/how-it-works','/services','/contact','/careers','/login','/get-referral','/terms','/privacy','/refund']
+ const routes=['/','/dashboard','/premium','/free-resume-checker','/about','/how-it-works','/services','/contact','/careers','/login','/get-referral','/terms','/privacy','/refund']
  for(const path of routes){
   assert.equal((await page.goto(base+path)).status(),200)
   await page.waitForSelector('h1',{state:'attached',timeout:2000}).catch(async()=>console.log(errors, (await page.innerText('body')).slice(0,180)))
@@ -41,12 +41,19 @@ try{
  await page.click('footer a[href$="#name-concerns"]')
  await page.click('#name-concerns a')
  await page.waitForFunction(()=>document.querySelector('#supportMessage')?.value.startsWith('Name concern: TalinoRef'))
+ await page.goto(base+'/free-resume-checker')
+ await page.locator('.checker input[type=file]').setInputFiles({name:'test.pdf',mimeType:'application/pdf',buffer:await page.pdf()})
+ await page.waitForSelector('.score',{timeout:10000}).catch(async e=>{console.log(await page.innerText('.checker'),errors);throw e})
+ await page.click('.score a')
+ await page.waitForURL(base+'/premium')
  await page.goto(base+'/refund')
  await page.setViewportSize({width:360,height:640})
  await page.locator('.toggle').click()
  await page.locator('nav a[href="/services"]').click()
  await page.waitForURL(base+'/services')
  await page.locator('header .cta').click()
+ await page.waitForURL(base+'/premium')
+ await page.click('.scope a[href="/get-referral"]')
  await page.waitForURL(base+'/get-referral')
  const fill=(name,value)=>page.locator('form:visible [name='+name+']').fill(value)
  for(const [k,v] of Object.entries({name:'Sample User',mobile:'9876543210',city:'Remote',email:'test@example.org',role:'Developer',skills:'React'}))await fill(k,v)
@@ -105,6 +112,13 @@ try{
  await page.waitForSelector('#login')
  assert.equal((await page.request.get(base+'/api/requests')).status(),401)
  assert.equal((await page.goto(base+'/missing')).status(),404)
+ await page.goto(base+'/premium')
+ await fill('email','premium@example.org')
+ await fill('message','I need help preparing for an analyst interview.')
+ await submit()
+ await page.getByText(/Premium request received/).waitFor()
+ await page.click('.receipt a[href="/get-referral"]')
+ await page.waitForURL(base+'/get-referral')
  assert.deepEqual(errors,[])
  console.log('Forms, team inbox, deletion, logout and 404 passed')
 }finally{await browser?.close();server.kill()}
