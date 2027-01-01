@@ -13,6 +13,12 @@ async function api(route,data){
 
 export default function Site({slug='home'}){
  const [label,title,summary,sections]=pages[slug]||['Home','Talino | Get a job referral for roles that fit your skills','Share your experience and preferred role with Talino. Our team reviews your profile for matching job referrals.']
+ useEffect(()=>{
+  if(slug==='contact' && new URLSearchParams(location.search).get('plan')==='annual'){
+   const box=document.getElementById('supportMessage')
+   if(box&&!box.value)box.value='I’m interested in the ₹999 annual support plan. Please send the scope, charges and enrolment details.'
+  }
+ },[slug])
  const preview=process.env.NEXT_PUBLIC_VIEW_ONLY==='yes'
  const initial={login:'login',contact:'contactForm','get-referral':'apply'}[slug]
 
@@ -118,24 +124,21 @@ export default function Site({slug='home'}){
 <div className="intro">
 <h1>Looking for a<br/><em>job referral?</em></h1>
 <p>Tell us what kind of work you’re looking for. If someone in our network can refer you, we’ll email you first.</p>
-<div className="actions"><a className="cta" href="/get-referral">Get Referral <ArrowRight/></a><a href="#process">How it works</a></div>
+<div className="actions"><a className="cta" href="/get-referral">Get Referral <ArrowRight/></a><a href="/how-it-works">How it works</a></div>
 <aside>Free to apply <span>·</span> No account needed <span>·</span> Résumé optional</aside></div>
 <Mailbox/>
 </section>
-<section id="process" className="editorial">
-<div><h2>After you apply</h2><p>We can’t promise a referral, interview or job. Keep applying directly while we look.</p></div>
-<ol>{[['We read your profile','Share the role you want, where you can work and the skills you use. A résumé is optional.'],['We check for openings','Our team compares your experience with roles our contacts can refer people for.'],['You decide','If we find a fit, we’ll send you the details. We only share your profile with your approval.']].map(([title,copy],index)=><li key={title}><span>0{index+1}</span><div><h3>{title}</h3>{copy}</div></li>)}</ol>
-</section>
+<section className="offer"><h2>How much help would you like?</h2><Plans/></section>
 <section className="editorial questions">
 <div><h2>Before you apply</h2><a className="more" href="/contact">Ask us a question <ArrowUpRight/></a></div>
 <div><details><summary>Can I apply for my first job?</summary>Yes. Choose Fresher under Experience. Include skills you’ve used in projects, coursework or internships.</details>
 <details><summary>When will I hear back?</summary>We email you if we find a potential match. There’s no fixed timeline, and we may not find a suitable opening.</details>
 <details><summary>Can I change my résumé?</summary>Send us a request through Contact using the same email you applied with. Submitting another profile won’t replace the first one.</details>
-<details><summary>Will anyone ask me to pay?</summary>Talino doesn’t charge for referrals. If someone asks for money in our name, please let us know through Contact.</details></div>
+<details><summary>Will anyone ask me to pay?</summary>Matching is free. The optional ₹999 annual plan pays for personal job search support. Never pay for a referral, interview or offer.</details></div>
 </section></>:<section className={panel==='inbox'?'workspace':initial?'inner split':'inner'}>
 <div hidden={panel==='inbox'}><small><a href="/">Home</a> / {label}</small><h1>{title}</h1><p>{summary}</p>
 {initial&&<a className="more" href={slug==='login'?'/get-referral':'/privacy'}>{slug==='login'?'Get Referral':'Privacy Policy'} <ArrowUpRight/></a>}</div>
-{sections?<div className="reading">{sections.map(([heading,text])=><article key={heading}><h2>{heading}</h2><p>{text}</p></article>)}
+{slug==="services"?<Plans/>:sections?<div className="reading">{sections.map(([heading,text])=><article key={heading}><h2>{heading}</h2><p>{text}</p></article>)}
 <a className="cta" href={['about','services','careers'].includes(slug)?'/get-referral':'/contact'}>{['about','services','careers'].includes(slug)?'Get Referral':'Contact us'} <ArrowRight/></a></div>:
 <div className="formCard">
 {panel==='done'&&<div className="receipt" tabIndex={-1} ref={receipt}><img src="/mark.svg" alt="" width="48" height="48"/><h2>{initial==='apply'?'Profile received':'Message sent'}</h2></div>}
@@ -155,7 +158,7 @@ export default function Site({slug='home'}){
 {fileName&&<button className="clearFile" type="button" onClick={e=>{e.currentTarget.form.elements.resume.value='';setFileName('')}}>Remove file</button>}
 <div className="notice">A referral, interview or job isn’t guaranteed. We ask before sharing your profile.</div>
 <label><input type="checkbox" name="consent" required/> I agree that Talino can store my details, review them for referrals and email me. I can request deletion through Contact.</label><button disabled={busy}>{busy?'Submitting…':'Submit profile'}</button></form>
-<form id="contactForm" hidden={panel!=='contactForm'} onSubmit={submit}><h2>Contact us</h2><label>Email<input type="email" name="email" autoComplete="email" maxLength="254" required/></label><label>Message<textarea name="message" maxLength="800" required></textarea></label><label><input type="checkbox" name="consent" required/> I agree to storage of my message and email for a response.</label><button disabled={busy}>Send message</button></form>
+<form id="contactForm" hidden={panel!=='contactForm'} onSubmit={submit}><h2>Contact us</h2><label>Email<input type="email" name="email" autoComplete="email" maxLength="254" required/></label><label>Message<textarea id="supportMessage" name="message" maxLength="800" required></textarea></label><label><input type="checkbox" name="consent" required/> I agree to storage of my message and email for a response.</label><button disabled={busy}>Send message</button></form>
 {panel==='login'&&auth!=='key'&&<div><h2>Admin access</h2>{auth==='loading'&&<p>Loading sign-in…</p>}<div ref={signIn}/></div>}
 {auth==='key'&&<form id="login" hidden={panel!=='login'} onSubmit={submit}><h2>Reviewer access</h2><label>Team access key<input type="password" name="key" autoComplete="current-password" required/></label><button disabled={busy}>Login</button></form>}
 
@@ -164,23 +167,24 @@ export default function Site({slug='home'}){
 {panel==='done'&&<a className="more" href="/">Back to home <ArrowRight/></a>}</div>}</section>}</main>
 <footer><div className="footgrid">
 <div><a className="brand" href="/"><img alt="" width="35" height="35" src="/mark.svg"/>Talino<span>.</span></a><p>Job referrals for your next career move.</p></div>
-<div><b>Explore</b><a href="/about">About</a><a href="/services">Services</a><a href="/careers">Careers</a></div>
+<div><b>Explore</b><a href="/about">About</a><a href="/how-it-works">How it works</a><a href="/services">Services</a><a href="/careers">Careers</a></div>
 <div><b>Support</b><a href="/contact">Contact</a><a href="/get-referral">Get Referral</a><a href="/login">Team login</a></div>
 <div><b>Policies</b><a href="/terms">Terms &amp; Conditions</a><a href="/privacy">Privacy Policy</a><a href="/refund">Refund Policy</a></div>
 </div><div className="copyright">© {new Date().getFullYear()} Talino. All rights reserved.</div></footer></div>
 }
 
 export const pages={
- about:['About Talino','How we make introductions','Talino helps job seekers reach people who can refer them for relevant openings.',[
- ['Why Talino exists','A referral often starts with knowing someone at a company. Talino gives you a place to ask for an introduction, even if you don’t have a contact there.'],
- ['Who we help','Students, freshers and experienced professionals can request a referral. Tell us what you want to do next, even if you are changing careers.'],
- ['How we work','Our team reviews profiles manually. When we see a potential fit, we ask for permission by email before sharing your details with a referral partner.'],
- ['What we ask for','Your skills and preferred role matter more than a polished résumé. You can leave the file out. We never ask you to pay for an introduction.'],
- ['Who makes the decision?','The hiring company decides whom to interview and hire. Continue applying directly while you wait.']]],
- services:['Services','How referrals work','One profile lets us consider you for matching opportunities in our network.',[
- ['01  ·  Build your profile','Choose a target role and include your strongest skills, experience and preferred city. Enter Remote if location is flexible.'],
- ['02  ·  We look for a match','Our team compares your profile with available referral roles. We may have no suitable opening, and there is no fixed timeline.'],
- ['03  ·  Decide whether to proceed','If we find a match, we contact you by email. You can accept or decline the introduction. A referral does not guarantee an interview or job.']]],
+ about:['About Talino','A better way to ask for a referral','A job title rarely tells the whole story. We look at what you’ve done and where you want to go before suggesting an opening.',[
+ ['Who we help','Starting out? Tell us about a project you built and the tools you used. Changing careers? Tell us which parts of your previous work you want to bring into your next role.'],
+ ['What a match looks like','If you’re looking for remote analyst work, we check the work arrangement and experience requirements alongside skills like SQL. A matching keyword alone isn’t enough.'],
+ ['You control the introduction',<>We send you the role details first. You can ask questions or pass. We ask before sharing your profile with a referral partner. <a href="/how-it-works">See how it works →</a></>]]],
+ 'how-it-works':['How it works','From profile to introduction','Start with one profile. Choose free matching or add a year of personal help with your applications.',[
+ ['01 · Set your target','Send your preferred role, location, experience and skills. A résumé is optional. Use Contact to update your details later.'],
+ ['02 · Prepare your application',<>Free matching uses the profile you submit. With annual support, we agree on target roles, build or revise your résumé and help you describe your strongest projects. <a href="/services">Compare plans →</a></>],
+ ['03 · Review openings','We compare your profile with openings in our network. When one fits, we email the role details. With paid support we also help tailor your application to the requirements.'],
+ ['04 · Decide whether to proceed','Reply to approve an introduction or decline it. The employer decides whom to interview. Keep applying directly while you wait.'],
+ ['05 · Prepare for the next conversation','Annual members can send interview invitations or feedback through Contact for practice questions, follow-up drafts and help adjusting their search throughout the year.']]],
+ services:['Services','Job search support','Get matching job profiles by email for free. For help writing your résumé, applying and preparing for interviews, choose annual support.',[]],
  careers:['Careers','Work at Talino','This page lists roles on the Talino team. For opportunities at other companies, request a referral.',[
  ['No open positions','We have no internal roles listed right now. Check this page again for future openings.']]],
  contact:['Contact','Talk to our team','Ask a question or request a profile update or deletion. For profile requests, use the email you applied with.'],
@@ -188,14 +192,29 @@ export const pages={
  'get-referral':['Get Referral','Request a referral','One profile per email and mobile number. We’ll email you if a role matches your experience.'],
  terms:['Terms & Conditions','Terms & Conditions','These terms describe how to use the Talino referral service.',[
  ['Using Talino','Submit accurate information about yourself. Do not impersonate others, send spam or submit someone else’s personal information.'],
+ ['Annual support',<>₹999 covers 365 days from the start date confirmed in writing. Before paying, review the scope, any deductions and our <a href="/refund">refund policy</a>. Respond to requests for information and approve applications yourself. Delays in receiving your materials may delay our work.</>],
  ['Referral decisions','We review profiles against available openings. We cannot promise a match, referral, interview, job offer or response by a specific date. Employers make hiring decisions.'],
  ['Your choices','You can decline an introduction or request removal of your profile through Contact. Review the Privacy Policy before submitting personal details.']]],
- refund:['Refund Policy','Refund Policy','Talino currently accepts referral requests free of charge.',[
- ['No payment required','There is no checkout, subscription or application fee on this website. We have no referral payments to refund.'],
- ['Unexpected charges','If someone requests payment in our name, do not send money. Contact our team with the date and a description. Do not include card details, passwords or verification codes.']]],
+ refund:['Refund Policy','Refunds for annual support','Free matching has no fees. This policy covers the optional ₹999 support plan.',[
+ ['When we deliver support','Once we deliver the agreed service, the fee is non-refundable for a change of mind or because you did not receive a referral, interview or offer.'],
+ ['If we cannot deliver','If Talino cannot provide the agreed support, we refund your payment after the 365-day term, less only applicable charges disclosed and agreed before payment and permitted by law. We provide an itemised calculation.'],
+ ['Report a problem','Contact us at any time with your registered email, payment reference and the service you missed. Never send card details or codes. Your legal rights, including earlier remedies for deficient service, remain unaffected.']]],
  privacy:['Privacy Policy','Privacy Policy','Here is what happens to the information you submit to Talino.',[
  ['Information we collect','Referral profiles include your name, email, mobile number, target role, preferred location, experience, skills and any resume you upload. Contact requests include your email and message. We record submission times.'],
  ['Use and sharing','Our team uses the stored details to review matches, contact you and respond to requests. We ask for your approval before sharing your profile with a referral partner.'],
- ['Storage and access','Profiles and messages are stored in our database until removed by the team. Team access uses a session cookie that expires after 30 minutes. We temporarily use connection addresses to limit repeated submissions.'],
+ ['Storage and access','Profiles and messages are stored in our database until removed by the team. Team access uses a session cookie that expires after 30 minutes. We use connection addresses to limit repeated submissions. When Redis is enabled, it stores a hashed request key and count for up to one minute. Team sign-in may also use a five-minute verification cookie. We do not use advertising cookies.'],
  ['Updates and deletion','Use Contact with your original email to request access, correction or deletion. We may need to verify your identity. Do not submit identity documents, passwords or payment details.']]]
+}
+
+function Plans(){
+ return <div className="plans">
+ <article><h3>Free matching</h3><strong>₹0</strong><p>For people who manage their own applications.</p>
+ <ul><li>Matching job profiles by email when available</li><li>You handle your résumé, applications and interview preparation</li></ul>
+ <a className="cta" href="/get-referral">Start free <ArrowRight/></a></article>
+ <article><h3>Personal support</h3><strong>₹999 / year</strong>
+ <b>About ₹2.74 a day · ₹999 ÷ 365</b>
+ <ul><li>Everything in Free, plus a personal job search plan</li><li>Résumé building, edits and profile review</li><li>Help tailoring applications and follow-up messages</li><li>Interview practice and feedback for 365 days</li></ul>
+ <a className="cta" href="/contact?plan=annual">Request annual support <ArrowRight/></a></article>
+ <p>One annual payment. We confirm the scope and charges before you pay. Neither plan guarantees a referral, interview or job. <a href="/terms">Terms</a> · <a href="/refund">Refund policy</a></p>
+ </div>
 }

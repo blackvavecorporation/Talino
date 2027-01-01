@@ -8,6 +8,24 @@ const cookie=s=>'__Host-team='+s+'; HttpOnly; Secure; SameSite=Strict; Path=/; M
 export default {async fetch(req,env){
  try{return await handle(req,env)}catch{return reply(500,'Could not complete this request. Please try again later.')}
 }}
+async function withinLimit(env,key){
+ if(!(await env.LIMIT.limit({key})).success)return false
+ const {UPSTASH_REDIS_REST_URL:url,UPSTASH_REDIS_REST_TOKEN:token}=env
+ if(!url?.startsWith('https://')||!token)return true
+ try{
+  const id='talino:'+await digest(key)+':'+Math.floor(Date.now()/60000)
+  const res=await fetch(url+'/multi-exec',{
+   method:'POST',signal:AbortSignal.timeout(1200),
+   headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+   body:JSON.stringify([['INCR',id],['EXPIRE',id,60]])
+  })
+  if(res.ok){
+   const [count]=await res.json()
+   if(Number.isInteger(count.result))return count.result<=8
+  }
+ }catch{/* Cloudflare's limiter is still active during Redis outages. */}
+ return true
+}
 async function handle(req,env){
  const url=new URL(req.url)
  if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(req)
@@ -24,7 +42,7 @@ async function handle(req,env){
  if(post){
   if(req.headers.get('origin')!==url.origin)return reply(403)
   const key=req.headers.get('cf-connecting-ip')+':'+route
-  if(!(await env.LIMIT.limit({key})).success)return reply(429,'Too many requests. Try again in a minute.')
+  if(!await withinLimit(env,key))return reply(429,'Too many requests. Try again in a minute.')
  }else if(req.method!=='GET')return reply(405)
  const pub=['apply','contactForm','login'].includes(route)
  const sid=req.headers.get('cookie')?.match(/(?:^|; *)__Host-team=([a-f0-9-]{36})(?:;|$)/)?.[1]

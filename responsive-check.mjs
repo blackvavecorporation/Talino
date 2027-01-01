@@ -16,7 +16,7 @@ try{
  page.on('console',msg=>{if(msg.type()==='error')console.log(msg.text().slice(0,400))})
  page.on('pageerror',e=>errors.push(e.message))
  for(let i=0;i<40;i++){if(await fetch(base).catch(()=>false))break;await new Promise(r=>setTimeout(r,200))}
- const routes=['/','/about','/services','/contact','/careers','/login','/get-referral','/terms','/privacy','/refund']
+ const routes=['/','/about','/how-it-works','/services','/contact','/careers','/login','/get-referral','/terms','/privacy','/refund']
  for(const path of routes){
   assert.equal((await page.goto(base+path)).status(),200)
   await page.waitForSelector('h1',{state:'attached',timeout:2000}).catch(async()=>console.log(errors, (await page.innerText('body')).slice(0,180)))
@@ -88,6 +88,7 @@ try{
  assert.deepEqual(errors,[])
  console.log('Forms, team inbox, deletion, logout and 404 passed')
 }finally{await browser?.close();server.kill()}
+
 
 
 
