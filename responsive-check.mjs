@@ -31,6 +31,11 @@ try{
   if(path==='/'){await page.setViewportSize({width:1080,height:770});await page.screenshot({path:'node_modules/preview.png'})}
   console.log(path,'passed')
  }
+ await page.goto(base+'/')
+ await page.click('footer a[href$="#name-concerns"]')
+ await page.click('#name-concerns a')
+ await page.waitForFunction(()=>document.querySelector('#supportMessage')?.value.startsWith('Name concern: TalinoRef'))
+ await page.goto(base+'/refund')
  await page.setViewportSize({width:360,height:640})
  await page.locator('.toggle').click()
  await page.locator('nav a[href="/services"]').click()

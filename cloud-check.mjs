@@ -17,7 +17,7 @@ try{
  }
  console.log('10 routes OK')
  assert.equal((await request.get(origin+'/api/requests')).status(),401)
- const fields={name:'Talino QA',email,mobile:phone,role:'QA',skills:'Testing',city:'Remote'}
+ const fields={name:'TalinoRef QA',email,mobile:phone,role:'QA',skills:'Testing',city:'Remote'}
  for(const [key,value] of Object.entries(fields))await page.fill('#apply [name='+key+']',value)
  await page.selectOption('select','Fresher')
  const original=await page.pdf()

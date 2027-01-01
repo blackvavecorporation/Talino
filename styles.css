@@ -211,3 +211,7 @@ form.portal{max-width:490px}
 .shareActions{display:flex;flex-wrap:wrap;gap:10px}
 .rewardBox code{background:#fffaf0}
 @media(max-width:760px){.rewardStrip strong{display:block}.rewardStrip{font-size:13px;gap:10px}.rewardStrip strong{font-size:16px}}
+header .brand{font-size:clamp(26px,3vw,34px);letter-spacing:-1.6px}
+@media(min-width:941px) and (max-width:1120px){header{gap:14px}header nav{gap:14px;font-size:14px}header .cta{padding-inline:14px}}
+@media(max-width:390px){header .brand{font-size:23px;letter-spacing:-1px}}
+@media(max-width:345px){header .brand img{display:none}}

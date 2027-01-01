@@ -13,8 +13,12 @@ async function api(route,data){
 }
 
 export default function Site({slug='home'}){
- const [label,title,summary,sections]=pages[slug]||['Home','Talino | Get a job referral for roles that fit your skills','Share your experience and preferred role with Talino. Our team reviews your profile for matching job referrals.']
+ const [label,title,summary,sections]=pages[slug]||['Home','TalinoRef | Get a job referral for roles that fit your skills','Share your experience and preferred role with TalinoRef. Our team reviews your profile for matching job referrals.']
  useEffect(()=>{
+  if(slug==='contact'&&new URLSearchParams(location.search).get('topic')==='name'){
+   const box=document.getElementById('supportMessage')
+   if(box&&!box.value)box.value='Name concern: TalinoRef\nName or mark involved: \nMy connection to it: \nReason for concern and supporting public links: '
+  }
   if(slug==='contact' && new URLSearchParams(location.search).get('plan')==='annual'){
    const box=document.getElementById('supportMessage')
    if(box&&!box.value)box.value='I’m interested in the ₹999 annual support plan. Please send the scope, charges and enrolment details.'
@@ -110,16 +114,16 @@ export default function Site({slug='home'}){
   setData(prev=>prev&&({...prev,requests:prev.requests.map(row=>row.id===id?{...row,stage}:row)}))
  }
  return <div id="home">
- <Head><title>{slug==='home'?title:label+' | Talino'}</title>
+ <Head><title>{slug==='home'?title:label+' | TalinoRef'}</title>
 <link rel="icon" href="/mark.svg" type="image/svg+xml"/><link rel="apple-touch-icon" href="/touch.png"/>
 <link rel="canonical" href={canonical}/><meta property="og:url" content={canonical}/>
-<meta property="og:type" content="website"/><meta property="og:site_name" content="Talino"/>
+<meta property="og:type" content="website"/><meta property="og:site_name" content="TalinoRef"/>
 <meta property="og:title" content={title}/><meta property="og:description" content={summary}/>
-<meta property="og:image" content="https://talino-referrals.blackvavecorporation.workers.dev/share.png"/>
-<meta property="og:image:alt" content="Talino job referrals"/><meta name="twitter:card" content="summary_large_image"/>
+<meta property="og:image" content="https://talino-referrals.blackvavecorporation.workers.dev/share.png?v=talinoRef"/>
+<meta property="og:image:alt" content="TalinoRef job referrals"/><meta name="twitter:card" content="summary_large_image"/>
 <meta name="theme-color" content="#123e34"/><meta name="description"  content={summary}/>{slug==='login'&&<meta name="robots" content="noindex"/>}</Head>
 <a className="skip" href="#main">Skip to content</a><header onKeyDown={e=>{if(e.key==='Escape')setMenu(false)}}>
-<a className="brand" href="/" onClick={()=>setMenu(false)}><img alt="" width="35" height="35" src="/mark.svg"/>Talino<span>.</span></a>
+<a className="brand" href="/" onClick={()=>setMenu(false)}><img alt="" width="35" height="35" src="/mark.svg"/>TalinoRef<span>.</span></a>
 <nav id="navigation" className={menu?'expanded':''} onClick={()=>setMenu(false)}>
 {['Home','About','Services','Contact','Careers'].map(item=><a key={item} aria-current={item.toLowerCase()===slug?'page':undefined} href={item==='Home'?'/':'/'+item.toLowerCase()}>{item}</a>)}
 <a className="loginLink" href="/dashboard">My dashboard</a></nav>
@@ -146,7 +150,7 @@ export default function Site({slug='home'}){
 </section></>:<section className={panel==='inbox'?'workspace':initial?'inner split':'inner'}>
 <div hidden={panel==='inbox'}><small><a href="/">Home</a> / {label}</small><h1>{title}</h1><p>{summary}</p>
 {initial&&<a className="more" href={slug==='login'?'/get-referral':'/privacy'}>{slug==='login'?'Get Referral':'Privacy Policy'} <ArrowUpRight/></a>}</div>
-{slug==="dashboard"?<Dashboard/>:slug==="services"?<Plans/>:sections?<div className="reading">{sections.map(([heading,text])=><article key={heading}><h2>{heading}</h2><p>{text}</p></article>)}
+{slug==="dashboard"?<Dashboard/>:slug==="services"?<Plans/>:sections?<div className="reading">{sections.map(([heading,text])=><article id={heading==="Name & trademark concerns"?"name-concerns":undefined} key={heading}><h2>{heading}</h2><p>{text}</p></article>)}
 <a className="cta" href={['about','services','careers'].includes(slug)?'/get-referral':'/contact'}>{['about','services','careers'].includes(slug)?'Get Referral':'Contact us'} <ArrowRight/></a></div>:
 <div className="formCard">
 {panel==='done'&&<div className="receipt" tabIndex={-1} ref={receipt}><img src="/mark.svg" alt="" width="48" height="48"/><h2>{initial==='apply'?'Profile received':'Message sent'}</h2>{access&&<><p>Save your private sign-in key now. It is shown only once. Keep it secret.</p><code>{access}</code><a href={'/dashboard'+invite}>Open dashboard →</a></>}</div>}
@@ -165,7 +169,7 @@ export default function Site({slug='home'}){
 <div id="fileHint">PDF only · Maximum 5 MB</div>
 {fileName&&<button className="clearFile" type="button" onClick={e=>{e.currentTarget.form.elements.resume.value='';setFileName('')}}>Remove file</button>}
 <div className="notice">A referral, interview or job isn’t guaranteed. We ask before sharing your profile.</div>
-<label><input type="checkbox" name="consent" required/> I agree that Talino can store my details, review them for referrals and email me. I can request deletion through Contact.</label><button disabled={busy}>{busy?'Submitting…':'Submit profile'}</button></form>
+<label><input type="checkbox" name="consent" required/> I agree that TalinoRef can store my details, review them for referrals and email me. I can request deletion through Contact.</label><button disabled={busy}>{busy?'Submitting…':'Submit profile'}</button></form>
 <form id="contactForm" hidden={panel!=='contactForm'} onSubmit={submit}><h2>Contact us</h2><label>Email<input type="email" name="email" autoComplete="email" maxLength="254" required/></label><label>Message<textarea id="supportMessage" name="message" maxLength="800" required></textarea></label><label><input type="checkbox" name="consent" required/> I agree to storage of my message and email for a response.</label><button disabled={busy}>Send message</button></form>
 {panel==='login'&&auth!=='key'&&<div><h2>Admin access</h2>{auth==='loading'&&<p>Loading sign-in…</p>}<div ref={signIn}/></div>}
 {auth==='key'&&<form id="login" hidden={panel!=='login'} onSubmit={submit}><h2>Reviewer access</h2><label>Team access key<input type="password" name="key" autoComplete="current-password" required/></label><button disabled={busy}>Login</button></form>}
@@ -174,15 +178,15 @@ export default function Site({slug='home'}){
  </fieldset><output role="status">{message}</output>
 {panel==='done'&&<a className="more" href="/">Back to home <ArrowRight/></a>}</div>}</section>}</main>
 <footer><div className="footgrid">
-<div><a className="brand" href="/"><img alt="" width="35" height="35" src="/mark.svg"/>Talino<span>.</span></a><p>Job referrals for your next career move.</p></div>
+<div><a className="brand" href="/"><img alt="" width="35" height="35" src="/mark.svg"/>TalinoRef<span>.</span></a><p>Job referrals for your next career move.</p></div>
 <div><b>Explore</b><a href="/dashboard">My dashboard</a><a href="/about">About</a><a href="/how-it-works">How it works</a><a href="/services">Services</a><a href="/careers">Careers</a></div>
 <div><b>Support</b><a href="/contact">Contact</a><a href="/get-referral">Get Referral</a><a href="/login">Team login</a></div>
-<div><b>Policies</b><a href="/terms">Terms &amp; Conditions</a><a href="/privacy">Privacy Policy</a><a href="/refund">Refund Policy</a></div>
-</div><div className="copyright">© {new Date().getFullYear()} Talino. All rights reserved.</div></footer></div>
+<div><b>Policies</b><a href="/terms">Terms &amp; Conditions</a><a href="/privacy">Privacy Policy</a><a href="/refund">Refund Policy</a><a href="/terms#name-concerns">Name &amp; trademark concerns</a></div>
+</div><div className="copyright">© {new Date().getFullYear()} TalinoRef. All rights reserved.</div></footer></div>
 }
 
 export const pages={
- about:['About Talino','A better way to ask for a referral','A job title rarely tells the whole story. We look at what you’ve done and where you want to go before suggesting an opening.',[
+ about:['About TalinoRef','A better way to ask for a referral','A job title rarely tells the whole story. We look at what you’ve done and where you want to go before suggesting an opening.',[
  ['Who we help','Starting out? Tell us about a project you built and the tools you used. Changing careers? Tell us which parts of your previous work you want to bring into your next role.'],
  ['What a match looks like','If you’re looking for remote analyst work, we check the work arrangement and experience requirements alongside skills like SQL. A matching keyword alone isn’t enough.'],
  ['You control the introduction',<>We send you the role details first. You can ask questions or pass. We ask before sharing your profile with a referral partner. <a href="/how-it-works">See how it works →</a></>]]],
@@ -193,14 +197,15 @@ export const pages={
  ['04 · Decide whether to proceed','Reply to approve an introduction or decline it. The employer decides whom to interview. Keep applying directly while you wait.'],
  ['05 · Prepare for the next conversation','Annual members can send interview invitations or feedback through Contact for practice questions, follow-up drafts and help adjusting their search throughout the year.']]],
  services:['Services','Job search support','Get matching job profiles by email for free. For help writing your résumé, applying and preparing for interviews, choose annual support.',[]],
- careers:['Careers','Work at Talino','This page lists roles on the Talino team. For opportunities at other companies, request a referral.',[
+ careers:['Careers','Work at TalinoRef','This page lists roles on the TalinoRef team. For opportunities at other companies, request a referral.',[
  ['No open positions','We have no internal roles listed right now. Check this page again for future openings.']]],
- dashboard:['My dashboard','My job search','Use your profile email and the private key issued by Talino.'],
+ dashboard:['My dashboard','My job search','Use your profile email and the private key issued by TalinoRef.'],
  contact:['Contact','Talk to our team','Ask a question or request a profile update or deletion. For profile requests, use the email you applied with.'],
- login:['Team access','Team login','Only Talino reviewers need to sign in. Job seekers can request a referral without an account.'],
+ login:['Team access','Team login','Only TalinoRef reviewers need to sign in. Job seekers can request a referral without an account.'],
  'get-referral':['Get Referral','Request a referral','One profile per email and mobile number. We’ll email you if a role matches your experience.'],
- terms:['Terms & Conditions','Terms & Conditions','These terms describe how to use the Talino referral service.',[
- ['Using Talino','Submit accurate information about yourself. Do not impersonate others, send spam or submit someone else’s personal information.'],
+ terms:['Terms & Conditions','Terms & Conditions','These terms describe how to use the TalinoRef referral service.',[
+ ['Name & trademark concerns',<>We use TalinoRef as the name of this service. We do not claim a trademark registration or a licence from another brand. If you believe the name conflicts with your rights, <a href="/contact?topic=name">report a name concern</a>. Please identify the name or mark, explain your connection to it and include any relevant public records. We’ll review your concern and, if a change is legally required, rename the service in accordance with applicable law.</>],
+ ['Using TalinoRef','Submit accurate information about yourself. Do not impersonate others, send spam or submit someone else’s personal information.'],
  ['Annual support',<>₹999 covers 365 days from the start date confirmed in writing. Before paying, review the scope, any deductions and our <a href="/refund">refund policy</a>. Respond to requests for information and approve applications yourself. Delays in receiving your materials may delay our work.</>],
  ['Invite rewards','Annual members can earn ₹100 for each new member who enters their code before their first verified annual payment. One reward per new member. Self-referrals, duplicate accounts and fraudulent transactions are excluded. Contact the team to resolve payout questions.'],
  ['Support scope','Agree on the number of reviews, interviews and turnaround times before paying. Support is scheduled with the team. Never share a password, OTP or dashboard key.'],
@@ -208,9 +213,9 @@ export const pages={
  ['Your choices','You can decline an introduction or request removal of your profile through Contact. Review the Privacy Policy before submitting personal details.']]],
  refund:['Refund Policy','Refunds for annual support','Free matching has no fees. This policy covers the optional ₹999 support plan.',[
  ['When we deliver support','Once we deliver the agreed service, the fee is non-refundable for a change of mind or because you did not receive a referral, interview or offer.'],
- ['If we cannot deliver','If Talino cannot provide the agreed support, we refund your payment after the 365-day term, less only applicable charges disclosed and agreed before payment and permitted by law. We provide an itemised calculation.'],
+ ['If we cannot deliver','If TalinoRef cannot provide the agreed support, we refund your payment after the 365-day term, less only applicable charges disclosed and agreed before payment and permitted by law. We provide an itemised calculation.'],
  ['Report a problem','Contact us at any time with your registered email, payment reference and the service you missed. Never send card details or codes. Your legal rights, including earlier remedies for deficient service, remain unaffected.']]],
- privacy:['Privacy Policy','Privacy Policy','Here is what happens to the information you submit to Talino.',[
+ privacy:['Privacy Policy','Privacy Policy','Here is what happens to the information you submit to TalinoRef.',[
  ['Information we collect','Referral profiles include your name, email, mobile number, target role, preferred location, experience, skills and any resume you upload. Contact requests include your email and message. We record submission times.'],
  ['Use and sharing','Our team uses the stored details to review matches, contact you and respond to requests. We ask for your approval before sharing your profile with a referral partner.'],
  ['Storage and access','Profiles and messages are stored in our database until removed by the team. Candidate sign-in uses a one-hour session cookie. We store hashed access keys, job tracking choices, payment references, invite relationships, reward records and support conversations to operate your dashboard. Team access uses a session cookie that expires after 30 minutes. We use connection addresses to limit repeated submissions. When Redis is enabled, it stores a hashed request key and count for up to one minute. Team sign-in may also use a five-minute verification cookie. We do not use advertising cookies.'],

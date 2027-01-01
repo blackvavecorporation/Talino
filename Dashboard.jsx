@@ -57,7 +57,7 @@ export default function Dashboard(){
  return <div className="portal">{notice}
  <div className="tile wide rewardBox">
  <h2>Refer a friend & earn ₹100</h2>
- <p>Annual members earn ₹100 for each friend who applies their code before buying their first ₹999 plan. Talino verifies the payment and pays rewards manually.</p>
+ <p>Annual members earn ₹100 for each friend who applies their code before buying their first ₹999 plan. TalinoRef verifies the payment and pays rewards manually.</p>
  {paid?<Share code={data.code}/>:<a href="/services">Explore annual support →</a>}
   {data.invited?<p>Invitation recorded.</p>:!until&&<form onSubmit={submit('invite')}><label>Have an invite code?<input name="code" defaultValue={invite} required/></label><button disabled={busy}>Apply code</button></form>}
  <p>Pending ₹{100*data.rewards.filter(r=>!r.settled).length} · Paid ₹{100*data.rewards.filter(r=>r.settled).length}</p>
@@ -119,13 +119,13 @@ function Draft({job,people}){
  const body=encodeURIComponent(job.title+' at '+job.company+' · '+job.city+'\n'+job.skills+'\n'+job.link)
  return <details><summary>{matches.length} profiles with overlapping skills</summary>
  {matches.map(p=><p key={p.id}>{p.email} · {p.city} · {compare(p.skills,job.skills).score}%</p>)}
- {!!matches.length&&<a href={'mailto:?bcc='+matches.slice(0,25).map(p=>encodeURIComponent(p.email)).join(',')+'&subject=Talino%20opening&body='+body}>Review email draft (up to 25)</a>}</details>
+ {!!matches.length&&<a href={'mailto:?bcc='+matches.slice(0,25).map(p=>encodeURIComponent(p.email)).join(',')+'&subject=TalinoRef%20opening&body='+body}>Review email draft (up to 25)</a>}</details>
 }
 
 function Share({code}){
  const [status,set]=useState('')
  const link=location.origin+'/get-referral#invite='+code
- const text='Join Talino for free job matching. If you choose annual support, open your dashboard after signup and apply my code before paying ₹999. I earn ₹100 after your first verified payment. '+link
+ const text='Join TalinoRef for free job matching. If you choose annual support, open your dashboard after signup and apply my code before paying ₹999. I earn ₹100 after your first verified payment. '+link
  async function copy(){
   try{await navigator.clipboard.writeText(link);set('Invite link copied.')}
   catch{set('Select and copy the link below.')}
