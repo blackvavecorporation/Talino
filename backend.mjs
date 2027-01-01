@@ -1,3 +1,4 @@
+import {portal,issue,enroll} from './portal.mjs'
 import {stages} from './stages.mjs'
 import {DatabaseSync} from 'node:sqlite'
 import {randomBytes, timingSafeEqual, createHash} from 'node:crypto'
@@ -19,6 +20,7 @@ if(!db.prepare('PRAGMA table_info(requests)').all().some(c=>c.name==='resume')){
  db.exec('ALTER TABLE requests ADD COLUMN resume BLOB')
 }
 if(!db.prepare('PRAGMA table_info(requests)').all().some(c=>c.name==='stage'))db.exec("ALTER TABLE requests ADD COLUMN stage TEXT NOT NULL DEFAULT 'New'")
+db.exec(readFileSync(process.cwd()+'/portal.sql','utf8'))
 const sessions=new Map(), limits=new Map()
 setInterval(()=>{for(const map of [sessions,limits])for(const [k,v] of map)if(v.until<Date.now())map.delete(k)},60000).unref()
 export default async function handler(req,res){
@@ -41,12 +43,12 @@ export default async function handler(req,res){
   return res.end(Buffer.from(await new Response(unpack(file)).arrayBuffer()))
  }
  const multipart=path==='/api/apply'&&req.headers['content-type']?.startsWith('multipart/form-data;')
- if(req.method!=='POST'||!['/api/contactForm','/api/apply','/api/login','/api/logout','/api/delete','/api/stage'].includes(path))return send(404)
+ if(req.method!=='POST'||!['/api/portal','/api/contactForm','/api/apply','/api/login','/api/logout','/api/delete','/api/stage'].includes(path))return send(404)
  if(req.headers.origin!==(process.env.ORIGIN||'http://'+req.headers.host)||(!multipart&&req.headers['content-type']!=='application/json'))return send(403)
  const k=req.socket.remoteAddress+path
  let rate=limits.get(k)
  if(!rate||rate.until<Date.now())limits.set(k,rate={until:Date.now()+600000,count:0})
- if(++rate.count> (path==='/api/delete'?100:10))return send(429,'Too many attempts. Try again in 10 minutes.')
+ if(++rate.count> (path==='/api/delete'||path==='/api/portal'?100:10))return send(429,'Too many attempts. Try again in 10 minutes.')
  try{
   let size=0,parts=[]
   for await(const part of req){if((size+=part.length)>(multipart?maxFile+16384:8192))return send(413,'Upload a PDF up to 5 MB.');parts.push(part)}
@@ -63,6 +65,17 @@ export default async function handler(req,res){
     if(!resume.subarray(0,5).equals(Buffer.from('%PDF-'))||!resume.subarray(-1024).includes('%%EOF'))return send(400,'Invalid PDF file.')
    }
   }else b=JSON.parse(body)
+  if(path==='/api/portal'){
+   const sql=(q,...a)=>({
+    first:()=>db.prepare(q).get(...a),
+    all:()=>({results:db.prepare(q).all(...a)}),
+    run:()=>({meta:db.prepare(q).run(...a)})
+   })
+   return await portal({sql,b,admin,cookies:req.headers.cookie,env:process.env,cloud:false,send:(code,data,cookie)=>{
+    if(cookie)res.setHeader('Set-Cookie',cookie)
+    send(code,data)
+   }})
+  }
   if(path==='/api/login'){
    if(typeof b.key!=='string'||!timingSafeEqual(hash(b.key),hash(key)))return send(401,'Invalid team key.')
    const id=token()
@@ -91,7 +104,9 @@ export default async function handler(req,res){
   if(!values)return send(400,'Check your email, mobile number and required fields.')
   const inserted=db.prepare('INSERT INTO requests(name,email,role,skills,city,experience,mobile,resume) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT DO NOTHING').run(...values,resume?await pack(resume):null)
   if(!inserted.changes)return send(409,duplicate)
-  send(200)
+  const access=await issue(inserted.lastInsertRowid)
+  db.prepare(enroll).run(...access.args)
+  send(200,{key:access.key})
  }catch{send(400,'Unable to process request.')}
 }
 const hash=s=>createHash('sha256').update(s).digest()

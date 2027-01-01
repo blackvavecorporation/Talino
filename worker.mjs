@@ -1,3 +1,4 @@
+import {portal,issue,enroll} from './portal.mjs'
 import {stages} from './stages.mjs'
 import {verifyAdmin} from './google-admin.mjs'
 import {profile,pack,unpack,maxFile,isPdf,duplicate} from './profile.mjs'
@@ -47,7 +48,7 @@ async function handle(req,env){
  const pub=['apply','contactForm','login'].includes(route)
  const sid=req.headers.get('cookie')?.match(/(?:^|; *)__Host-team=([a-f0-9-]{36})(?:;|$)/)?.[1]
  const session=sid?await sessionHash(sid):''
- if(!pub&&(!session||!await sql('SELECT id FROM sessions WHERE id=? AND expires>?',session,Date.now()).first()))return reply(401,'Please log in again.')
+ if(route!=='portal'&&!pub&&(!session||!await sql('SELECT id FROM sessions WHERE id=? AND expires>?',session,Date.now()).first()))return reply(401,'Please log in again.')
  if(!post&&route==='requests'){
   const [profiles,messages]=await env.DB.batch([
    sql("SELECT id,name,email,mobile,role,experience,skills,city,submitted,storage IS NOT NULL AS hasResume,COALESCE(stage,'New') AS stage FROM requests LEFT JOIN reviews ON requests.id=reviews.owner ORDER BY submitted DESC"),
@@ -77,6 +78,12 @@ async function handle(req,env){
  let b
  try{b=multipart?Object.fromEntries(await req.formData()):await req.json()}catch{return reply(400)}
  if(!b||typeof b!=='object')return reply(400)
+ if(route==='portal'){
+  const group=['signin','coach','support','track'].includes(b.action)?b.action:b.team?'team':'candidate'
+  if(!await withinLimit(env,req.headers.get('cf-connecting-ip')+':portal:'+group))return reply(429,'Please wait a minute before trying again.')
+  const admin=!!(b.team&&session&&await sql('SELECT id FROM sessions WHERE id=? AND expires>?',session,Date.now()).first())
+  return portal({sql,b,admin,cookies:req.headers.get('cookie'),env,cloud:true,send:reply})
+ }
  if(route==='login'){
   if(client){
    const nonce=req.headers.get('cookie')?.match(/(?:^|; *)__Host-signin=([a-f0-9-]{36})(?:;|$)/)?.[1]
@@ -132,12 +139,13 @@ async function handle(req,env){
    for(let i=0;i<packed.length;i+=1000000)parts.push(sql('INSERT INTO files VALUES(?,?,?)',id,i,packed.slice(i,i+1000000).buffer))
   }
  }
+ const access=await issue(id)
  try{
-  await env.DB.batch([sql('INSERT INTO requests(id,name,email,role,skills,city,experience,mobile,storage) VALUES(?,?,?,?,?,?,?,?,?)',id,...values,storage),...parts])
+  await env.DB.batch([sql('INSERT INTO requests(id,name,email,role,skills,city,experience,mobile,storage) VALUES(?,?,?,?,?,?,?,?,?)',id,...values,storage),sql(enroll,...access.args),...parts])
  }catch(err){
   if(storage==='r2')await env.RESUMES.delete(id)
   if(String(err).includes('UNIQUE'))return reply(409,duplicate)
   throw err
  }
- return reply(200)
+ return reply(200,{key:access.key})
 }

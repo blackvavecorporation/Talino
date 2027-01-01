@@ -1,3 +1,4 @@
+import Dashboard from './Dashboard'
 import Inbox from './Inbox'
 import {normalizeMobile} from './profile.mjs'
 import Mailbox from './Mailbox'
@@ -19,6 +20,7 @@ export default function Site({slug='home'}){
    if(box&&!box.value)box.value='I’m interested in the ₹999 annual support plan. Please send the scope, charges and enrolment details.'
   }
  },[slug])
+ const [access,setAccess]=useState('')
  const preview=process.env.NEXT_PUBLIC_VIEW_ONLY==='yes'
  const initial={login:'login',contact:'contactForm','get-referral':'apply'}[slug]
 
@@ -86,7 +88,8 @@ export default function Site({slug='home'}){
   return
  }
  if(fields.get('resume')?.size>5*1024*1024)throw Error('Choose a PDF up to 5 MB.')
- await api(form.id,form.id==='apply'?fields:Object.fromEntries(fields))
+ const response=await api(form.id,form.id==='apply'?fields:Object.fromEntries(fields))
+ if(form.id==='apply')setAccess(response.key)
  form.reset()
  if(form.id==='login'){setData(await api('requests'));open('inbox')}
  else {setPanel('done');setMessage(form.id==='apply'?'Thank you. We received your profile and will contact you if a role matches.':'Message received. Thank you.')}
@@ -115,15 +118,15 @@ export default function Site({slug='home'}){
 <a className="brand" href="/" onClick={()=>setMenu(false)}><img alt="" width="35" height="35" src="/mark.svg"/>Talino<span>.</span></a>
 <nav id="navigation" className={menu?'expanded':''} onClick={()=>setMenu(false)}>
 {['Home','About','Services','Contact','Careers'].map(item=><a key={item} aria-current={item.toLowerCase()===slug?'page':undefined} href={item==='Home'?'/':'/'+item.toLowerCase()}>{item}</a>)}
-<a className="loginLink" href="/login">Team login</a></nav>
+<a className="loginLink" href="/dashboard">My dashboard</a></nav>
 <a className="cta" href="/get-referral">Get Referral <ArrowUpRight/></a>
 <button className="toggle plain" aria-label="Toggle navigation" aria-expanded={menu} aria-controls="navigation" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
 </header>
 <main id="main" onClick={()=>setMenu(false)}>
  {slug==='home'?<><section className="hero">
 <div className="intro">
-<h1>Looking for a<br/><em>job referral?</em></h1>
-<p>Tell us what kind of work you’re looking for. If someone in our network can refer you, we’ll email you first.</p>
+<h1>Your job search,<br/><em>with support.</em></h1>
+<p>Get matching roles for free or work with a personal job search team for less than ₹3 a day.</p>
 <div className="actions"><a className="cta" href="/get-referral">Get Referral <ArrowRight/></a><a href="/how-it-works">How it works</a></div>
 <aside>Free to apply <span>·</span> No account needed <span>·</span> Résumé optional</aside></div>
 <Mailbox/>
@@ -138,10 +141,10 @@ export default function Site({slug='home'}){
 </section></>:<section className={panel==='inbox'?'workspace':initial?'inner split':'inner'}>
 <div hidden={panel==='inbox'}><small><a href="/">Home</a> / {label}</small><h1>{title}</h1><p>{summary}</p>
 {initial&&<a className="more" href={slug==='login'?'/get-referral':'/privacy'}>{slug==='login'?'Get Referral':'Privacy Policy'} <ArrowUpRight/></a>}</div>
-{slug==="services"?<Plans/>:sections?<div className="reading">{sections.map(([heading,text])=><article key={heading}><h2>{heading}</h2><p>{text}</p></article>)}
+{slug==="dashboard"?<Dashboard/>:slug==="services"?<Plans/>:sections?<div className="reading">{sections.map(([heading,text])=><article key={heading}><h2>{heading}</h2><p>{text}</p></article>)}
 <a className="cta" href={['about','services','careers'].includes(slug)?'/get-referral':'/contact'}>{['about','services','careers'].includes(slug)?'Get Referral':'Contact us'} <ArrowRight/></a></div>:
 <div className="formCard">
-{panel==='done'&&<div className="receipt" tabIndex={-1} ref={receipt}><img src="/mark.svg" alt="" width="48" height="48"/><h2>{initial==='apply'?'Profile received':'Message sent'}</h2></div>}
+{panel==='done'&&<div className="receipt" tabIndex={-1} ref={receipt}><img src="/mark.svg" alt="" width="48" height="48"/><h2>{initial==='apply'?'Profile received':'Message sent'}</h2>{access&&<><p>Save your private sign-in key now. It is shown only once. Keep it secret.</p><code>{access}</code><a href='/dashboard'>Open dashboard →</a></>}</div>}
 {preview&&<p role="status">Preview only. Submissions and team login are disabled. Please don’t enter personal information.</p>}
 <fieldset disabled={preview} className="min-w-0">
 <form id="apply" hidden={panel!=='apply'} onSubmit={submit}><div className="part">01 <h2>Contact details</h2></div>
@@ -167,7 +170,7 @@ export default function Site({slug='home'}){
 {panel==='done'&&<a className="more" href="/">Back to home <ArrowRight/></a>}</div>}</section>}</main>
 <footer><div className="footgrid">
 <div><a className="brand" href="/"><img alt="" width="35" height="35" src="/mark.svg"/>Talino<span>.</span></a><p>Job referrals for your next career move.</p></div>
-<div><b>Explore</b><a href="/about">About</a><a href="/how-it-works">How it works</a><a href="/services">Services</a><a href="/careers">Careers</a></div>
+<div><b>Explore</b><a href="/dashboard">My dashboard</a><a href="/about">About</a><a href="/how-it-works">How it works</a><a href="/services">Services</a><a href="/careers">Careers</a></div>
 <div><b>Support</b><a href="/contact">Contact</a><a href="/get-referral">Get Referral</a><a href="/login">Team login</a></div>
 <div><b>Policies</b><a href="/terms">Terms &amp; Conditions</a><a href="/privacy">Privacy Policy</a><a href="/refund">Refund Policy</a></div>
 </div><div className="copyright">© {new Date().getFullYear()} Talino. All rights reserved.</div></footer></div>
@@ -187,12 +190,15 @@ export const pages={
  services:['Services','Job search support','Get matching job profiles by email for free. For help writing your résumé, applying and preparing for interviews, choose annual support.',[]],
  careers:['Careers','Work at Talino','This page lists roles on the Talino team. For opportunities at other companies, request a referral.',[
  ['No open positions','We have no internal roles listed right now. Check this page again for future openings.']]],
+ dashboard:['My dashboard','My job search','Use your profile email and the private key issued by Talino.'],
  contact:['Contact','Talk to our team','Ask a question or request a profile update or deletion. For profile requests, use the email you applied with.'],
  login:['Team access','Team login','Only Talino reviewers need to sign in. Job seekers can request a referral without an account.'],
  'get-referral':['Get Referral','Request a referral','One profile per email and mobile number. We’ll email you if a role matches your experience.'],
  terms:['Terms & Conditions','Terms & Conditions','These terms describe how to use the Talino referral service.',[
  ['Using Talino','Submit accurate information about yourself. Do not impersonate others, send spam or submit someone else’s personal information.'],
  ['Annual support',<>₹999 covers 365 days from the start date confirmed in writing. Before paying, review the scope, any deductions and our <a href="/refund">refund policy</a>. Respond to requests for information and approve applications yourself. Delays in receiving your materials may delay our work.</>],
+ ['Invite rewards','Annual members can earn ₹100 for each new member who enters their code before their first verified annual payment. One reward per new member. Self-referrals, duplicate accounts and fraudulent transactions are excluded. Contact the team to resolve payout questions.'],
+ ['Support scope','Agree on the number of reviews, interviews and turnaround times before paying. Support is scheduled with the team. Never share a password, OTP or dashboard key.'],
  ['Referral decisions','We review profiles against available openings. We cannot promise a match, referral, interview, job offer or response by a specific date. Employers make hiring decisions.'],
  ['Your choices','You can decline an introduction or request removal of your profile through Contact. Review the Privacy Policy before submitting personal details.']]],
  refund:['Refund Policy','Refunds for annual support','Free matching has no fees. This policy covers the optional ₹999 support plan.',[
@@ -202,18 +208,18 @@ export const pages={
  privacy:['Privacy Policy','Privacy Policy','Here is what happens to the information you submit to Talino.',[
  ['Information we collect','Referral profiles include your name, email, mobile number, target role, preferred location, experience, skills and any resume you upload. Contact requests include your email and message. We record submission times.'],
  ['Use and sharing','Our team uses the stored details to review matches, contact you and respond to requests. We ask for your approval before sharing your profile with a referral partner.'],
- ['Storage and access','Profiles and messages are stored in our database until removed by the team. Team access uses a session cookie that expires after 30 minutes. We use connection addresses to limit repeated submissions. When Redis is enabled, it stores a hashed request key and count for up to one minute. Team sign-in may also use a five-minute verification cookie. We do not use advertising cookies.'],
+ ['Storage and access','Profiles and messages are stored in our database until removed by the team. Candidate sign-in uses a one-hour session cookie. We store hashed access keys, job tracking choices, payment references, invite relationships, reward records and support conversations to operate your dashboard. Team access uses a session cookie that expires after 30 minutes. We use connection addresses to limit repeated submissions. When Redis is enabled, it stores a hashed request key and count for up to one minute. Team sign-in may also use a five-minute verification cookie. We do not use advertising cookies.'],
  ['Updates and deletion','Use Contact with your original email to request access, correction or deletion. We may need to verify your identity. Do not submit identity documents, passwords or payment details.']]]
 }
 
 function Plans(){
  return <div className="plans">
  <article><h3>Free matching</h3><strong>₹0</strong><p>For people who manage their own applications.</p>
- <ul><li>Matching job profiles by email when available</li><li>You handle your résumé, applications and interview preparation</li></ul>
+ <ul><li>Matching job profiles by email when available</li><li>Job tracker, skill comparison and résumé checklist</li><li>You handle your résumé, applications and interview preparation</li></ul>
  <a className="cta" href="/get-referral">Start free <ArrowRight/></a></article>
  <article><h3>Personal support</h3><strong>₹999 / year</strong>
  <b>About ₹2.74 a day · ₹999 ÷ 365</b>
- <ul><li>Everything in Free, plus a personal job search plan</li><li>Résumé building, edits and profile review</li><li>Help tailoring applications and follow-up messages</li><li>Interview practice and feedback for 365 days</li></ul>
+ <ul><li>Everything in Free, plus a personal job search plan</li><li>Résumé building, edits and LinkedIn review</li><li>Help tailoring applications and follow-up messages</li><li>Mock interviews and feedback for 365 days</li></ul>
  <a className="cta" href="/contact?plan=annual">Request annual support <ArrowRight/></a></article>
  <p>One annual payment. We confirm the scope and charges before you pay. Neither plan guarantees a referral, interview or job. <a href="/terms">Terms</a> · <a href="/refund">Refund policy</a></p>
  </div>

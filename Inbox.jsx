@@ -1,3 +1,4 @@
+import {Operations} from './Dashboard'
 import {useState} from 'react'
 import {stages} from './stages.mjs'
 import {Download,LogOut,Trash2} from 'lucide-react'
@@ -19,7 +20,7 @@ export default function Inbox({data,manage,changeStage}){
  return <div className="desk">
  <div className="deskTitle"><h2>Team inbox</h2><button onClick={()=>manage()}><LogOut/>Log out</button></div>
  <div className="metrics">{[['Profiles',data.requests.length],['New',data.requests.filter(x=>x.stage==='New').length],['Referred',data.requests.filter(x=>x.stage==='Referred').length],['Messages',data.messages.length]].map(([title,n])=><div key={title}>{title}<strong>{n}</strong></div>)}</div>
- <div className="filters">
+ <Operations people={data.requests}/><div className="filters">
  <label>Search<input type="search" placeholder="Name, phone, email, skills or role" value={search} onChange={e=>setSearch(e.target.value)}/></label>
  <label>Show<select value={view} onChange={e=>setView(e.target.value)}><option value="all">All records</option><option value="requests">Profiles</option><option value="messages">Messages</option></select></label>
  <label>Profile status<select disabled={view==='messages'} value={stage} onChange={e=>setStage(e.target.value)}><option value="">All statuses</option>{stages.map(x=><option key={x}>{x}</option>)}</select></label>
